@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de Citas Médicas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0F2A3D;
+    --navy-soft: #163B52;
+    --teal: #1E8A7A;
+    --teal-soft: #E4F3F0;
+    --bg: #F4F8F9;
+    --card: #FFFFFF;
+    --ink: #16262E;
+    --muted: #64777E;
+    --line: #DCE6E8;
+    --coral: #E4572E;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header.top {
+    background: var(--navy);
+    color: #fff;
+    padding: 40px 32px 28px;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #7FC3B6;
+    margin: 0 0 10px;
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 30px;
+    font-weight: 600;
+    margin: 0 0 6px;
+  }
+
+  header.top p {
+    margin: 0;
+    color: #B9CBD3;
+    font-size: 14.5px;
+    max-width: 560px;
+  }
+
+  /* Signature: pulso ECG como separador */
+  .pulse {
+    width: 100%;
+    height: 28px;
+    margin-top: 22px;
+    overflow: hidden;
+  }
+  .pulse svg { display: block; }
+  .pulse path {
+    stroke: var(--teal);
+    stroke-width: 2;
+    fill: none;
+    stroke-dasharray: 340;
+    stroke-dashoffset: 340;
+    animation: draw 2.4s ease-out forwards;
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse path { animation: none; stroke-dashoffset: 0; }
+  }
+
+  main {
+    max-width: 1080px;
+    margin: -18px auto 60px;
+    padding: 0 32px;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 10px 30px -18px rgba(15, 42, 61, 0.25);
+    overflow: hidden;
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--line);
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .panel-head h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 17px;
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .count-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--teal);
+    background: var(--teal-soft);
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+
+  button.refresh {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--navy);
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 8px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: border-color .15s ease, color .15s ease;
+  }
+  button.refresh:hover { border-color: var(--teal); color: var(--teal); }
+  button.refresh:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+  .table-wrap { overflow-x: auto; }
+
+  table { width: 100%; border-collapse: collapse; min-width: 900px; }
+
+  thead th {
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 12px 16px;
+    background: #FAFCFC;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+    vertical-align: top;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #FAFCFC; }
+
+  .paciente-nombre { font-weight: 600; color: var(--navy); }
+  .paciente-rut {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--teal);
+    background: var(--teal-soft);
+    padding: 3px 9px;
+    border-radius: 100px;
+  }
+
+  .costo { font-family: 'JetBrains Mono', monospace; }
+
+  .empty-state {
+    padding: 60px 24px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .empty-state strong { display: block; color: var(--ink); font-size: 15px; margin-bottom: 6px; }
+
+  footer {
+    max-width: 1080px;
+    margin: 0 auto 40px;
+    padding: 0 32px;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <p class="eyebrow">Unidad 3 · Búsqueda avanzada con MongoDB</p>
+  <h1>Registro de Citas Médicas</h1>
+  <p>Vista consolidada de citas médicas junto con los datos del paciente asociado, obtenida mediante agregación <code>$lookup</code> entre las colecciones <code>citas_medicas</code> y <code>usuarios</code>.</p>
+  <div class="pulse">
+    <svg viewBox="0 0 400 28" width="100%" height="28" preserveAspectRatio="none">
+      <path d="M0,14 L80,14 L95,4 L110,24 L125,14 L400,14" />
+    </svg>
+  </div>
+</header>
+
+<main>
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Citas registradas</h2>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="count-pill" id="conteo">0 registros</span>
+        <button class="refresh" id="btnRefrescar">Actualizar</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="tablaCitas">
+        <thead>
+          <tr>
+            <th>Paciente</th>
+            <th>Especialidad</th>
+            <th>Médico</th>
+            <th>Centro médico</th>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Costo</th>
+            <th>Diagnóstico</th>
+            <th>Tratamiento</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpoTabla">
+        </tbody>
+      </table>
+      <div class="empty-state" id="estadoVacio" style="display:none;">
+        <strong>Aún no hay citas registradas</strong>
+        Cree una cita mediante POST a /api/citas para verla aquí.
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>API: <code>GET /api/citas</code> · <code>POST /api/citas</code> · <code>GET /api/usuarios</code> · <code>POST /api/usuarios</code></footer>
+
+<script>
+  const cuerpoTabla = document.getElementById('cuerpoTabla');
+  const estadoVacio = document.getElementById('estadoVacio');
+  const conteo = document.getElementById('conteo');
+  const tabla = document.getElementById('tablaCitas');
+
+  function formatearFecha(fechaISO) {
+    if (!fechaISO) return '—';
+    const fecha = new Date(fechaISO);
+    return fecha.toLocaleDateString('es-CL', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  }
+
+  function formatearCosto(valor) {
+    if (valor === undefined || valor === null) return '—';
+    return new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' }).format(valor);
+  }
+
+  function escapar(texto) {
+    const div = document.createElement('div');
+    div.textContent = texto ?? '';
+    return div.innerHTML;
+  }
+
+  async function cargarCitas() {
+    try {
+      const respuesta = await fetch('/api/citas');
+      const citas = await respuesta.json();
+
+      cuerpoTabla.innerHTML = '';
+
+      if (!Array.isArray(citas) || citas.length === 0) {
+        tabla.style.display = 'none';
+        estadoVacio.style.display = 'block';
+        conteo.textContent = '0 registros';
+        return;
+      }
+
+      tabla.style.display = 'table';
+      estadoVacio.style.display = 'none';
+      conteo.textContent = `${citas.length} registro${citas.length === 1 ? '' : 's'}`;
+
+      citas.forEach((cita) => {
+        const usuario = cita.usuarioInfo || {};
+        const fila = document.createElement('tr');
+        fila.innerHTML = `
+          <td>
+            <div class="paciente-nombre">${escapar(usuario.nombre) || 'Usuario no encontrado'}</div>
+            <div class="paciente-rut">${escapar(usuario.rut) || ''}</div>
+          </td>
+          <td><span class="badge">${escapar(cita.especialidad)}</span></td>
+          <td>${escapar(cita.medico)}</td>
+          <td>${escapar(cita.centroMedico)}</td>
+          <td>${formatearFecha(cita.fecha)}</td>
+          <td>${escapar(cita.hora)}</td>
+          <td class="costo">${formatearCosto(cita.costo)}</td>
+          <td>${escapar(cita.diagnostico) || '—'}</td>
+          <td>${escapar(cita.tratamiento) || '—'}</td>
+        `;
+        cuerpoTabla.appendChild(fila);
+      });
+    } catch (error) {
+      console.error('Error al cargar las citas médicas:', error);
+    }
+  }
+
+  document.getElementById('btnRefrescar').addEventListener('click', cargarCitas);
+  cargarCitas();
+</script>
+
+</body>
+</html>

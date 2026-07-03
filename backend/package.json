@@ -1,0 +1,22 @@
+{
+  "name": "citas-medicas-api",
+  "version": "1.0.0",
+  "description": "Evaluación N°3 - Unidad 3: Búsqueda avanzada con MongoDB. API de Usuarios y Citas Médicas con Node.js, Express y Mongoose.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": ["mongodb", "mongoose", "express", "citas-medicas"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mongoose": "^8.5.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}
